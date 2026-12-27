@@ -1,0 +1,23 @@
+name: Playback probe
+on:
+  push:
+    branches: [playback-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -X utf8 probe.py
+      - run: |
+          python -m pip install -q "yt-dlp[default]"
+          for c in default web_safari web_embedded mweb tv tv_simply android_vr; do for v in dQw4w9WgXcQ aqz-KE-bpKQ; do echo "== $c $v"; yt-dlp --extractor-args "youtube:player_client=$c" -q --no-warnings --print "%(format_id)s %(height)s" "https://www.youtube.com/watch?v=$v" 2>&1 | tail -1 | cut -c1-150; done; done
+        shell: bash
